@@ -591,8 +591,7 @@
   // Insert text helper
   function appendText(textarea, snippet) {
     const val = textarea.value.trim();
-    const sep = val && !/[,;
-]$/.test(val) ? ", " : (val ? " " : "");
+    const sep = val && !/[,;\n]$/.test(val) ? ", " : (val ? " " : "");
     textarea.value = val + sep + snippet;
     textarea.focus();
   }
@@ -605,9 +604,7 @@
     if (!bed) { showToast("Select or type a bed ID"); return; }
     const ta = document.getElementById("enRaw");
     const val = ta.value;
-    ta.value = (val && !val.endsWith("
-") ? val + "
-" : val) + bed + " ";
+    ta.value = (val && !val.endsWith("\n") ? val + "\n" : val) + bed + " ";
     ta.focus();
   });
 
@@ -692,33 +689,33 @@
   // English Dictation Cleaner & Checker
   function applyHearingFixes(text) {
     const rules = [
-      [/ marrow\s*pen[ae]m /gi, "meropenem"],
-      [/ merrow\s*pen[ae]m /gi, "meropenem"],
-      [/ leave\s+only /gi, "levofloxacin"],
-      [/ cholesterol /gi, "colistin"],
-      [/ coalistin /gi, "colistin"],
-      [/ pip\s*taz /gi, "piperacillin-tazobactam"],
-      [/ amika\s*sin /gi, "amikacin"],
-      [/ vanco /gi, "vancomycin"],
-      [/ cefo /gi, "cefotaxime"],
-      [/ levi /gi, "levetiracetam"],
-      [/ capnia /gi, "caffeine"],
-      [/ see\s*pap /gi, "CPAP"],
-      [/ high\s*flow /gi, "HFNC"],
-      [/ oscillator /gi, "HFOV"],
-      [/ rtf /gi, "RT feed"],
-      [/ tube\s+feed /gi, "RT feed"],
-      [/ rt\s+feeding /gi, "RT feed"],
-      [/ all\s+stable /gi, "stable"],
-      [/ no\s+change /gi, "stable"],
-      [/ sat\s+in\s+room\s+air /gi, "SpO2 in air"],
-      [/ sat\s+in\s+air /gi, "SpO2 in air"],
-      [/ sat /gi, "SpO2"],
-      [/ percent /gi, "%"],
-      [/ upgrade\s+rt\s+feed\s+to /gi, "increase RT feed to"],
-      [/ upgrade\s+rt\s+feed /gi, "increase RT feed"],
-      [/ inj\.?\s+/gi, "injection "],
-      [/ apnea /gi, "apnoea"]
+      [/\bmarrow\s*pen[ae]m\b/gi, "meropenem"],
+      [/\bmerrow\s*pen[ae]m\b/gi, "meropenem"],
+      [/\bleave\s+only\b/gi, "levofloxacin"],
+      [/\bcholesterol\b/gi, "colistin"],
+      [/\bcoalistin\b/gi, "colistin"],
+      [/\bpip\s*taz\b/gi, "piperacillin-tazobactam"],
+      [/\bamika\s*sin\b/gi, "amikacin"],
+      [/\bvanco\b/gi, "vancomycin"],
+      [/\bcefo\b/gi, "cefotaxime"],
+      [/\blevi\b/gi, "levetiracetam"],
+      [/\bcapnia\b/gi, "caffeine"],
+      [/\bsee\s*pap\b/gi, "CPAP"],
+      [/\bhigh\s*flow\b/gi, "HFNC"],
+      [/\boscillator\b/gi, "HFOV"],
+      [/\brtf\b/gi, "RT feed"],
+      [/\btube\s+feed\b/gi, "RT feed"],
+      [/\brt\s+feeding\b/gi, "RT feed"],
+      [/\ball\s+stable\b/gi, "stable"],
+      [/\bno\s+change\b/gi, "stable"],
+      [/\bsat\s+in\s+room\s+air\b/gi, "SpO2 in air"],
+      [/\bsat\s+in\s+air\b/gi, "SpO2 in air"],
+      [/\bsat\b/gi, "SpO2"],
+      [/\bpercent\b/gi, "%"],
+      [/\bupgrade\s+rt\s+feed\s+to\b/gi, "increase RT feed to"],
+      [/\bupgrade\s+rt\s+feed\b/gi, "increase RT feed"],
+      [/\binj\.?\s+/gi, "injection "],
+      [/\bapnea\b/gi, "apnoea"]
     ];
     let out = text;
     rules.forEach(([rx, rep]) => { out = out.replace(rx, rep); });
@@ -728,9 +725,9 @@
   function detectNoteType(text) {
     if (selectedNoteType !== "auto") return selectedNoteType;
     const t = text.toLowerCase();
-    if (/^(admission|new baby|new patient) /.test(t) || / spO2 in air /i.test(text)) return "admission";
-    if (/ (evening round|night round) /.test(t) || (text.match(/ (NICU|PICU|WARD|ROOM|BED)\s+\d+/gi) || []).length >= 2) return "round";
-    if (/ (event|deteriorated|intubated|twice apnoea) /.test(t)) return "event";
+    if (/^(admission|new baby|new patient)\b/.test(t) || /\bspO2 in air\b/i.test(text)) return "admission";
+    if (/\b(evening round|night round)\b/.test(t) || (text.match(/\b(NICU|PICU|WARD|ROOM|BED)\s+\d+/gi) || []).length >= 2) return "round";
+    if (/\b(event|deteriorated|intubated|twice apnoea)\b/.test(t)) return "event";
     return "daily";
   }
 
@@ -754,47 +751,43 @@
     // Put multiple beds on separate lines for bed rounds
     const type = detectNoteType(cleaned);
     if (type === "round") {
-      cleaned = cleaned.replace(/\s+((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/gi, "
-$1");
+      cleaned = cleaned.replace(/\s+((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/gi, "\n$1");
     }
 
     // Capitalize first letter of each line
-    cleaned = cleaned.split("
-").map(line => {
+    cleaned = cleaned.split("\n").map(line => {
       line = line.trim();
       if (!line) return "";
       line = line.charAt(0).toUpperCase() + line.slice(1);
       if (!/[.!?]$/.test(line)) line += ".";
       return line;
-    }).filter(Boolean).join("
-");
+    }).filter(Boolean).join("\n");
 
     // Check missing items
     const missing = [];
     const low = cleaned.toLowerCase();
     if (type === "admission") {
-      if (!/ hr /i.test(low)) missing.push("HR");
-      if (!/ rr /i.test(low)) missing.push("RR");
+      if (!/\bhr\b/i.test(low)) missing.push("HR");
+      if (!/\brr\b/i.test(low)) missing.push("RR");
       if (!/spo2 in air/i.test(low)) missing.push("SpO2 in air");
-      if (!/ (rbs|temp) /i.test(low)) missing.push("RBS/temp");
-      if (!/ (nbm|feed) /i.test(low)) missing.push("feed");
-      if (!/ gc /i.test(low)) missing.push("GC");
-      if (!/ (active|lethargic|irritable|activity) /i.test(low)) missing.push("activity");
-      if (!/ weight /i.test(low)) missing.push("weight");
-      if (!/ diagnosis /i.test(low)) missing.push("diagnosis");
+      if (!/\b(rbs|temp)\b/i.test(low)) missing.push("RBS/temp");
+      if (!/\b(nbm|feed)\b/i.test(low)) missing.push("feed");
+      if (!/\bgc\b/i.test(low)) missing.push("GC");
+      if (!/\b(active|lethargic|irritable|activity)\b/i.test(low)) missing.push("activity");
+      if (!/\bweight\b/i.test(low)) missing.push("weight");
+      if (!/\bdiagnosis\b/i.test(low)) missing.push("diagnosis");
     } else if (type === "daily") {
-      if (/ start\s+injection\s+\w+/i.test(low) && !/ \d+(\.\d+)?\s*(mg|ml) /i.test(low)) {
+      if (/\bstart\s+injection\s+\w+/i.test(low) && !/\b\d+(\.\d+)?\s*(mg|ml)\b/i.test(low)) {
         missing.push("dose of new drug");
       }
     } else if (type === "round") {
-      cleaned.split("
-").forEach(line => {
+      cleaned.split("\n").forEach(line => {
         const bedMatch = line.match(/^((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/i);
         const bed = bedMatch ? bedMatch[1] : "Bed";
-        const nums = line.replace(bed, "").match(/ \d{2,3} /g) || [];
-        const hasHR = / hr /i.test(line) || nums.length >= 1;
-        const hasRR = / rr /i.test(line) || nums.length >= 2;
-        const hasSpO2 = / spo2 /i.test(line) || nums.length >= 3;
+        const nums = line.replace(bed, "").match(/\b\d{2,3}\b/g) || [];
+        const hasHR = /\bhr\b/i.test(line) || nums.length >= 1;
+        const hasRR = /\brr\b/i.test(line) || nums.length >= 2;
+        const hasSpO2 = /\bspo2\b/i.test(line) || nums.length >= 3;
         const m = [];
         if (!hasHR) m.push("HR");
         if (!hasRR) m.push("RR");
@@ -825,9 +818,7 @@ $1");
   });
   document.getElementById("copyAllEnBtn").addEventListener("click", () => {
     if (!lastCleanedText) formatEnglish();
-    copyText(lastCleanedText ? `${lastCleanedText}
----
-${lastCheckLine}` : "", "Copied with CHECK line!");
+    copyText(lastCleanedText ? `${lastCleanedText}\n---\n${lastCheckLine}` : "", "Copied with CHECK line!");
   });
 
   // Render Gujarati 5 Units
@@ -849,9 +840,7 @@ ${lastCheckLine}` : "", "Copied with CHECK line!");
       copyBtn.textContent = "Copy Unit";
       copyBtn.addEventListener("click", () => {
         if (!items.length) { showToast(`No entries in ${unit}`); return; }
-        const txt = `=== ${unit} ===
-` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("
-");
+        const txt = `=== ${unit} ===\n` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("\n");
         copyText(txt, `${unit} copied!`);
       });
       header.appendChild(copyBtn);
@@ -922,15 +911,11 @@ ${lastCheckLine}` : "", "Copied with CHECK line!");
     UNITS.forEach(unit => {
       const items = changeoverData[unit] || [];
       if (items.length) {
-        blocks.push(`=== ${unit} ===
-` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("
-"));
+        blocks.push(`=== ${unit} ===\n` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("\n"));
       }
     });
     if (!blocks.length) { showToast("No changeover entries to copy"); return; }
-    copyText(blocks.join("
-
-"), "All 5 units copied!");
+    copyText(blocks.join("\n\n"), "All 5 units copied!");
   });
 
   document.getElementById("clearAllUnitsBtn").addEventListener("click", () => {

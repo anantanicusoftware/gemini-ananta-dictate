@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ananta NICU & PICU Assistant</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-light: #ccfbf1;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --accent: #0284c7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gujarati", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.12);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .header-top h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .header-top p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--primary-dark);
+  }
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 14px 12px 48px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .chip {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .chip:active { background: var(--primary-light); border-color: var(--primary); }
+  .chip-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 10px 0 5px;
+  }
+  .chip-group-title:first-child { margin-top: 0; }
+  input[type="text"], select, textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 92px;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.12s, transform 0.08s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-mic {
+    background: var(--primary);
+    color: #fff;
+    min-width: 140px;
+  }
+  .btn-mic.listening {
+    background: var(--danger);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); }
+    70% { box-shadow: 0 0 0 10px rgba(220,38,38,0); }
+    100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  }
+  .status {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .output-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+  .check-line {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #94a3b8;
+    font-size: 13px;
+    color: var(--warning);
+    font-weight: 600;
+  }
+  .check-line.ok { color: #059669; }
+  .unit-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .unit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .unit-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .entry-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: #f8fafc;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .entry-item:last-child { margin-bottom: 0; }
+  .entry-text { flex: 1; white-space: pre-wrap; }
+  .entry-meta { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
+  .icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .empty-note {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .btn-mic { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Ananta NICU & PICU Assistant</h1>
+      <p>Junagadh • English Round Dictation & Gujarati Shift Changeover</p>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="vitals">Vitals & Round (EN)</button>
+    <button class="tab-btn" data-tab="changeover">Changeover (ગુજરાતી)</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: ENGLISH VITALS & DOCTOR'S ROUND -->
+  <section id="tab-vitals" class="tab-panel active">
+    <div class="card">
+      <div class="section-label">1. Note Type & Bed (Optional)</div>
+      <div class="pill-group" id="noteTypePills" style="margin-bottom:10px;">
+        <button class="pill active" data-type="auto">Auto</button>
+        <button class="pill" data-type="admission">Admission</button>
+        <button class="pill" data-type="daily">Daily</button>
+        <button class="pill" data-type="round">Bed Round</button>
+        <button class="pill" data-type="event">Event</button>
+      </div>
+      <div class="grid-2">
+        <select id="bedSelect">
+          <option value="">-- Select Bed ID (optional) --</option>
+          <optgroup label="NICU (PM-JAY)">
+            <option>NICU 1</option><option>NICU 2</option><option>NICU 3</option><option>NICU 4</option>
+            <option>NICU 5</option><option>NICU 6</option><option>NICU 7</option><option>NICU 8</option>
+            <option>NICU 9</option><option>NICU 10</option><option>NICU 11</option><option>NICU 12</option>
+          </optgroup>
+          <optgroup label="PICU (PM-JAY)">
+            <option>PICU 1</option><option>PICU 2</option>
+          </optgroup>
+          <optgroup label="WARD (PM-JAY)">
+            <option>WARD 1</option><option>WARD 2</option><option>WARD 3</option>
+            <option>WARD 4</option><option>WARD 5</option><option>WARD 6</option>
+          </optgroup>
+        </select>
+        <input type="text" id="customBed" placeholder="Or type room/bed (e.g. ROOM 301 A)" />
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-secondary" type="button" id="insertBedBtn">Insert Bed ID</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">2. Dictate (English) or Edit Raw Note</div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-mic" type="button" id="enMicBtn">🎤 Start Dictation</button>
+        <span class="status" id="enStatus">Ready (en-IN)</span>
+      </div>
+      <textarea id="enRaw" placeholder="Speak or type here... e.g. daily HR 148 RR 50 sat 97 RBS 90 stop see pap switch over to high flow FiO2 21% continue antibiotic upgrade RT feeding to 11 ml 3 hourly"></textarea>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" type="button" id="formatEnBtn">Format & Check</button>
+        <button class="btn btn-secondary" type="button" id="clearEnBtn">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Quick-Tap Clinical Chips</div>
+
+      <div class="chip-group-title">Vitals</div>
+      <div class="pill-group">
+        <button class="chip" data-insert="HR ">HR</button>
+        <button class="chip" data-insert="RR ">RR</button>
+        <button class="chip" data-insert="SpO2 in air ">SpO2 in air</button>
+        <button class="chip" data-insert="SpO2 ">SpO2</button>
+        <button class="chip" data-insert="RBS ">RBS</button>
+        <button class="chip" data-insert="temp ">temp</button>
+        <button class="chip" data-insert="weight ">weight</button>
+        <button class="chip" data-insert="stable">stable</button>
+      </div>
+
+      <div class="chip-group-title">Respiratory Support (Name First)</div>
+      <div class="pill-group">
+        <button class="chip" data-insert="room air">room air</button>
+        <button class="chip" data-insert="O2 2 L/min">O2 2 L/min</button>
+        <button class="chip" data-insert="CPAP 6 cm H2O, 6 L/min, FiO2 30%">CPAP 6/6/30%</button>
+        <button class="chip" data-insert="HFNC 8 L/min, FiO2 21%">HFNC 8 L/21%</button>
+        <button class="chip" data-insert="VENT SIMV, PIP 18, PEEP 5, rate 40, FiO2 35%, ET 3.0">VENT SIMV</button>
+        <button class="chip" data-insert="HFOV frequency 10 Hz, MAP 18, amplitude 25, FiO2 40%">HFOV</button>
+        <button class="chip" data-insert="BiPAP IPAP 10, EPAP 5, FiO2 30%">BiPAP</button>
+        <button class="chip" data-insert="stop CPAP">stop CPAP</button>
+        <button class="chip" data-insert="switch over to HFNC FiO2 21%">switch to HFNC</button>
+        <button class="chip" data-insert="intubated ET 3.0">intubated</button>
+        <button class="chip" data-insert="extubated">extubated</button>
+      </div>
+
+      <div class="chip-group-title">Feed</div>
+      <div class="pill-group">
+        <button class="chip" data-insert="NBM">NBM</button>
+        <button class="chip" data-insert="RT feed 11 ml 3 hourly">RT feed</button>
+        <button class="chip" data-insert="oral feed 30 ml 2 hourly">oral feed</button>
+        <button class="chip" data-insert="breast feed">breast feed</button>
+        <button class="chip" data-insert="increase RT feed to ">increase RT feed</button>
+        <button class="chip" data-insert="stop RT feed">stop RT feed</button>
+      </div>
+
+      <div class="chip-group-title">Examination & GC</div>
+      <div class="pill-group">
+        <button class="chip" data-insert="no grunting">no grunting</button>
+        <button class="chip" data-insert="no retractions">no retractions</button>
+        <button class="chip" data-insert="no crepts">no crepts</button>
+        <button class="chip" data-insert="no distress">no distress</button>
+        <button class="chip" data-insert="grunting">grunting</button>
+        <button class="chip" data-insert="intercostal retraction">intercostal retraction</button>
+        <button class="chip" data-insert="subcostal retraction">subcostal retraction</button>
+        <button class="chip" data-insert="no murmur">no murmur</button>
+        <button class="chip" data-insert="murmur present">murmur present</button>
+        <button class="chip" data-insert="CNS active">CNS active</button>
+        <button class="chip" data-insert="CNS NAD">CNS NAD</button>
+        <button class="chip" data-insert="lethargic">lethargic</button>
+        <button class="chip" data-insert="irritable">irritable</button>
+        <button class="chip" data-insert="P/A soft">P/A soft</button>
+        <button class="chip" data-insert="distended">distended</button>
+        <button class="chip" data-insert="GC good">GC good</button>
+        <button class="chip" data-insert="GC fair">GC fair</button>
+        <button class="chip" data-insert="GC moderate">GC moderate</button>
+        <button class="chip" data-insert="GC poor">GC poor</button>
+      </div>
+
+      <div class="chip-group-title">Drugs, Fluids & Level of Care</div>
+      <div class="pill-group">
+        <button class="chip" data-insert="continue same treatment">continue same treatment</button>
+        <button class="chip" data-insert="continue antibiotic">continue antibiotic</button>
+        <button class="chip" data-insert="start injection meropenem 40 mg IV TDS">start meropenem</button>
+        <button class="chip" data-insert="stop injection amikacin">stop amikacin</button>
+        <button class="chip" data-insert="caffeine loading given">caffeine loading given</button>
+        <button class="chip" data-insert="IV fluid 60 ml per kg per day">IV fluid</button>
+        <button class="chip" data-insert="shift to step down">shift to step down</button>
+        <button class="chip" data-insert="roomed in">roomed in</button>
+        <button class="chip" data-insert="shift to mother side">shift to mother side</button>
+        <button class="chip" data-insert="back to NICU">back to NICU</button>
+        <button class="chip" data-insert="shift to ward">shift to ward</button>
+        <button class="chip" data-insert="Remarks: ">Remarks:</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">3. Cleaned Output for App</div>
+      <div class="output-box" id="enOutput">Formatted text will appear here...</div>
+      <div class="check-line ok" id="enCheck">CHECK: waiting for dictation.</div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" type="button" id="copyCleanBtn">Copy Note (Above ---)</button>
+        <button class="btn btn-secondary" type="button" id="copyAllEnBtn">Copy All (+ CHECK)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: GUJARATI SHIFT CHANGEOVER (5 UNITS) -->
+  <section id="tab-changeover" class="tab-panel">
+    <div class="card">
+      <div class="section-label">1. Select Ward / Unit (5 Units)</div>
+      <div class="pill-group" id="unitPills">
+        <button class="pill active" data-unit="Clean NICU">Clean NICU</button>
+        <button class="pill" data-unit="Septic NICU">Septic NICU</button>
+        <button class="pill" data-unit="Stable NICU">Stable NICU</button>
+        <button class="pill" data-unit="PICU">PICU</button>
+        <button class="pill" data-unit="Ward / Room">Ward / Room</button>
+      </div>
+      <div style="margin-top:10px;">
+        <input type="text" id="guBedLabel" placeholder="Bed / Baby label (optional, e.g. NICU 3)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">2. Shift Handover Dictation (ગુજરાતી)</div>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-mic" type="button" id="guMicBtn">🎤 ગુજરાતીમાં બોલો</button>
+        <span class="status" id="guStatus">તૈયાર (gu-IN)</span>
+      </div>
+      <textarea id="guRaw" placeholder="અહીં ગુજરાતીમાં બોલો અથવા ટાઈપ કરો..."></textarea>
+
+      <div class="chip-group-title" style="margin-top:10px;">ઝડપી ગુજરાતી વાક્યો (Quick Chips)</div>
+      <div class="pill-group" style="margin-bottom:10px;">
+        <button class="chip gu-chip" data-insert="દર ૨ કલાકે સક્શન કરવું">દર ૨ કલાકે સક્શન</button>
+        <button class="chip gu-chip" data-insert="દર ૪ કલાકે સક્શન કરવું">દર ૪ કલાકે સક્શન</button>
+        <button class="chip gu-chip" data-insert="RBS ચેક કરવો બાકી છે">RBS ચેક કરવો</button>
+        <button class="chip gu-chip" data-insert="ફીડિંગ વધારવાનું છે">ફીડિંગ વધારવું</button>
+        <button class="chip gu-chip" data-insert="RT ફીડ ચાલુ છે">RT ફીડ ચાલુ</button>
+        <button class="chip gu-chip" data-insert="ટ્રોલી સાફ કરવાની છે">ટ્રોલી સાફ કરવી</button>
+        <button class="chip gu-chip" data-insert="બાળકને મધર સાઈડ મોકલવાનું છે">મધર સાઈડ મોકલવું</button>
+        <button class="chip gu-chip" data-insert="ફ્યુમિગેશન કરવાનું છે">ફ્યુમિગેશન</button>
+        <button class="chip gu-chip" data-insert="IV લાઇન/કેન્યુલા ચેક કરવી">IV કેન્યુલા ચેક</button>
+        <button class="chip gu-chip" data-insert="બધા બાળકો સ્ટેબલ છે">બધા સ્ટેબલ છે</button>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary" type="button" id="addGuEntryBtn">+ Add to Selected Unit</button>
+        <button class="btn btn-secondary" type="button" id="copyGuDraftBtn">Copy Current Box</button>
+        <button class="btn btn-secondary" type="button" id="clearGuDraftBtn">Clear Box</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <div class="section-label" style="margin:0;">3. Grouped Shift Changeover (All 5 Units)</div>
+        <div class="row">
+          <button class="btn btn-accent" type="button" id="copyAllUnitsBtn" style="padding:7px 11px; font-size:12.5px;">Copy All 5 Units</button>
+          <button class="btn btn-danger" type="button" id="clearAllUnitsBtn" style="padding:7px 11px; font-size:12.5px;">Clear All</button>
+        </div>
+      </div>
+      <div id="unitsContainer"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+(function() {
+  const UNITS = ["Clean NICU", "Septic NICU", "Stable NICU", "PICU", "Ward / Room"];
+  const STORAGE_KEY = "ananta_nicu_changeover_v2";
+  let selectedNoteType = "auto";
+  let selectedUnit = "Clean NICU";
+  let lastCleanedText = "";
+  let lastCheckLine = "CHECK: waiting for dictation.";
+
+  // Load saved changeover data
+  let changeoverData = {};
+  UNITS.forEach(u => changeoverData[u] = []);
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    UNITS.forEach(u => {
+      if (Array.isArray(saved[u])) changeoverData[u] = saved[u];
+    });
+  } catch (e) {}
+
+  function saveData() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(changeoverData)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  async function copyText(text, label) {
+    if (!text || !text.trim()) { showToast("Nothing to copy"); return; }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(label || "Copied!");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label || "Copied!");
+    }
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Note type pills
+  document.querySelectorAll("#noteTypePills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#noteTypePills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedNoteType = btn.dataset.type;
+    });
+  });
+
+  // Unit pills
+  document.querySelectorAll("#unitPills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#unitPills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedUnit = btn.dataset.unit;
+    });
+  });
+
+  // Insert text helper
+  function appendText(textarea, snippet) {
+    const val = textarea.value.trim();
+    const sep = val && !/[,;
+]$/.test(val) ? ", " : (val ? " " : "");
+    textarea.value = val + sep + snippet;
+    textarea.focus();
+  }
+
+  // Insert bed ID
+  document.getElementById("insertBedBtn").addEventListener("click", () => {
+    const custom = document.getElementById("customBed").value.trim().toUpperCase();
+    const sel = document.getElementById("bedSelect").value.trim();
+    const bed = custom || sel;
+    if (!bed) { showToast("Select or type a bed ID"); return; }
+    const ta = document.getElementById("enRaw");
+    const val = ta.value;
+    ta.value = (val && !val.endsWith("
+") ? val + "
+" : val) + bed + " ";
+    ta.focus();
+  });
+
+  // English chips
+  document.querySelectorAll("#tab-vitals .chip").forEach(chip => {
+    chip.addEventListener("click", () => appendText(document.getElementById("enRaw"), chip.dataset.insert));
+  });
+
+  // Gujarati chips
+  document.querySelectorAll(".gu-chip").forEach(chip => {
+    chip.addEventListener("click", () => appendText(document.getElementById("guRaw"), chip.dataset.insert));
+  });
+
+  // Speech Recognition setup
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function setupMic(btnId, statusId, textareaId, lang) {
+    const btn = document.getElementById(btnId);
+    const status = document.getElementById(statusId);
+    const ta = document.getElementById(textareaId);
+    let rec = null;
+    let listening = false;
+
+    if (!SpeechRecognition) {
+      btn.disabled = true;
+      status.textContent = "Speech API not supported in this browser (use Chrome on Android/Desktop)";
+      return;
+    }
+
+    btn.addEventListener("click", () => {
+      if (listening && rec) {
+        rec.stop();
+        return;
+      }
+      rec = new SpeechRecognition();
+      rec.lang = lang;
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      let baseText = ta.value.trim();
+      let finalChunk = "";
+
+      rec.onstart = () => {
+        listening = true;
+        btn.classList.add("listening");
+        btn.textContent = lang === "gu-IN" ? "⏹ બંધ કરો" : "⏹ Stop Dictation";
+        status.textContent = lang === "gu-IN" ? "સાંભળી રહ્યું છે..." : "Listening...";
+      };
+
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalChunk += (finalChunk ? " " : "") + transcript.trim();
+          } else {
+            interim += transcript;
+          }
+        }
+        const combined = [baseText, finalChunk, interim.trim()].filter(Boolean).join(" ");
+        ta.value = combined;
+      };
+
+      rec.onerror = (e) => {
+        status.textContent = "Error: " + e.error;
+      };
+
+      rec.onend = () => {
+        listening = false;
+        btn.classList.remove("listening");
+        btn.textContent = lang === "gu-IN" ? "🎤 ગુજરાતીમાં બોલો" : "🎤 Start Dictation";
+        status.textContent = lang === "gu-IN" ? "તૈયાર (gu-IN)" : "Ready (en-IN)";
+      };
+
+      rec.start();
+    });
+  }
+
+  setupMic("enMicBtn", "enStatus", "enRaw", "en-IN");
+  setupMic("guMicBtn", "guStatus", "guRaw", "gu-IN");
+
+  // English Dictation Cleaner & Checker
+  function applyHearingFixes(text) {
+    const rules = [
+      [/ marrow\s*pen[ae]m /gi, "meropenem"],
+      [/ merrow\s*pen[ae]m /gi, "meropenem"],
+      [/ leave\s+only /gi, "levofloxacin"],
+      [/ cholesterol /gi, "colistin"],
+      [/ coalistin /gi, "colistin"],
+      [/ pip\s*taz /gi, "piperacillin-tazobactam"],
+      [/ amika\s*sin /gi, "amikacin"],
+      [/ vanco /gi, "vancomycin"],
+      [/ cefo /gi, "cefotaxime"],
+      [/ levi /gi, "levetiracetam"],
+      [/ capnia /gi, "caffeine"],
+      [/ see\s*pap /gi, "CPAP"],
+      [/ high\s*flow /gi, "HFNC"],
+      [/ oscillator /gi, "HFOV"],
+      [/ rtf /gi, "RT feed"],
+      [/ tube\s+feed /gi, "RT feed"],
+      [/ rt\s+feeding /gi, "RT feed"],
+      [/ all\s+stable /gi, "stable"],
+      [/ no\s+change /gi, "stable"],
+      [/ sat\s+in\s+room\s+air /gi, "SpO2 in air"],
+      [/ sat\s+in\s+air /gi, "SpO2 in air"],
+      [/ sat /gi, "SpO2"],
+      [/ percent /gi, "%"],
+      [/ upgrade\s+rt\s+feed\s+to /gi, "increase RT feed to"],
+      [/ upgrade\s+rt\s+feed /gi, "increase RT feed"],
+      [/ inj\.?\s+/gi, "injection "],
+      [/ apnea /gi, "apnoea"]
+    ];
+    let out = text;
+    rules.forEach(([rx, rep]) => { out = out.replace(rx, rep); });
+    return out;
+  }
+
+  function detectNoteType(text) {
+    if (selectedNoteType !== "auto") return selectedNoteType;
+    const t = text.toLowerCase();
+    if (/^(admission|new baby|new patient) /.test(t) || / spO2 in air /i.test(text)) return "admission";
+    if (/ (evening round|night round) /.test(t) || (text.match(/ (NICU|PICU|WARD|ROOM|BED)\s+\d+/gi) || []).length >= 2) return "round";
+    if (/ (event|deteriorated|intubated|twice apnoea) /.test(t)) return "event";
+    return "daily";
+  }
+
+  function formatEnglish() {
+    let raw = document.getElementById("enRaw").value.trim();
+    if (!raw) {
+      document.getElementById("enOutput").textContent = "Formatted text will appear here...";
+      document.getElementById("enCheck").textContent = "CHECK: waiting for dictation.";
+      document.getElementById("enCheck").className = "check-line ok";
+      lastCleanedText = "";
+      lastCheckLine = "CHECK: waiting for dictation.";
+      return;
+    }
+
+    let cleaned = applyHearingFixes(raw)
+      .replace(/\s+/g, " ")
+      .replace(/\s+,/g, ",")
+      .replace(/,+/g, ",")
+      .trim();
+
+    // Put multiple beds on separate lines for bed rounds
+    const type = detectNoteType(cleaned);
+    if (type === "round") {
+      cleaned = cleaned.replace(/\s+((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/gi, "
+$1");
+    }
+
+    // Capitalize first letter of each line
+    cleaned = cleaned.split("
+").map(line => {
+      line = line.trim();
+      if (!line) return "";
+      line = line.charAt(0).toUpperCase() + line.slice(1);
+      if (!/[.!?]$/.test(line)) line += ".";
+      return line;
+    }).filter(Boolean).join("
+");
+
+    // Check missing items
+    const missing = [];
+    const low = cleaned.toLowerCase();
+    if (type === "admission") {
+      if (!/ hr /i.test(low)) missing.push("HR");
+      if (!/ rr /i.test(low)) missing.push("RR");
+      if (!/spo2 in air/i.test(low)) missing.push("SpO2 in air");
+      if (!/ (rbs|temp) /i.test(low)) missing.push("RBS/temp");
+      if (!/ (nbm|feed) /i.test(low)) missing.push("feed");
+      if (!/ gc /i.test(low)) missing.push("GC");
+      if (!/ (active|lethargic|irritable|activity) /i.test(low)) missing.push("activity");
+      if (!/ weight /i.test(low)) missing.push("weight");
+      if (!/ diagnosis /i.test(low)) missing.push("diagnosis");
+    } else if (type === "daily") {
+      if (/ start\s+injection\s+\w+/i.test(low) && !/ \d+(\.\d+)?\s*(mg|ml) /i.test(low)) {
+        missing.push("dose of new drug");
+      }
+    } else if (type === "round") {
+      cleaned.split("
+").forEach(line => {
+        const bedMatch = line.match(/^((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/i);
+        const bed = bedMatch ? bedMatch[1] : "Bed";
+        const nums = line.replace(bed, "").match(/ \d{2,3} /g) || [];
+        const hasHR = / hr /i.test(line) || nums.length >= 1;
+        const hasRR = / rr /i.test(line) || nums.length >= 2;
+        const hasSpO2 = / spo2 /i.test(line) || nums.length >= 3;
+        const m = [];
+        if (!hasHR) m.push("HR");
+        if (!hasRR) m.push("RR");
+        if (!hasSpO2) m.push("SpO2");
+        if (m.length) missing.push(`${bed} (${m.join("/")})`);
+      });
+    } else if (type === "event") {
+      if (cleaned.length < 15) missing.push("what happened");
+    }
+
+    lastCleanedText = cleaned;
+    lastCheckLine = missing.length ? `CHECK: ${missing.join(", ")}` : "CHECK: nothing missing.";
+
+    document.getElementById("enOutput").textContent = cleaned;
+    const checkEl = document.getElementById("enCheck");
+    checkEl.textContent = lastCheckLine;
+    checkEl.className = missing.length ? "check-line" : "check-line ok";
+  }
+
+  document.getElementById("formatEnBtn").addEventListener("click", formatEnglish);
+  document.getElementById("clearEnBtn").addEventListener("click", () => {
+    document.getElementById("enRaw").value = "";
+    formatEnglish();
+  });
+  document.getElementById("copyCleanBtn").addEventListener("click", () => {
+    if (!lastCleanedText) formatEnglish();
+    copyText(lastCleanedText, "Cleaned note copied!");
+  });
+  document.getElementById("copyAllEnBtn").addEventListener("click", () => {
+    if (!lastCleanedText) formatEnglish();
+    copyText(lastCleanedText ? `${lastCleanedText}
+---
+${lastCheckLine}` : "", "Copied with CHECK line!");
+  });
+
+  // Render Gujarati 5 Units
+  function renderUnits() {
+    const container = document.getElementById("unitsContainer");
+    container.innerHTML = "";
+    UNITS.forEach(unit => {
+      const items = changeoverData[unit] || [];
+      const card = document.createElement("div");
+      card.className = "unit-card";
+
+      const header = document.createElement("div");
+      header.className = "unit-header";
+      header.innerHTML = `<div class="unit-title">${unit} <span class="badge">${items.length}</span></div>`;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "btn btn-secondary";
+      copyBtn.style.cssText = "padding:4px 9px; font-size:12px;";
+      copyBtn.textContent = "Copy Unit";
+      copyBtn.addEventListener("click", () => {
+        if (!items.length) { showToast(`No entries in ${unit}`); return; }
+        const txt = `=== ${unit} ===
+` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("
+");
+        copyText(txt, `${unit} copied!`);
+      });
+      header.appendChild(copyBtn);
+      card.appendChild(header);
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-note";
+        empty.textContent = "કોઈ નોંધ નથી (No handover notes yet)";
+        card.appendChild(empty);
+      } else {
+        items.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "entry-item";
+          const left = document.createElement("div");
+          left.className = "entry-text";
+          if (it.bed || it.time) {
+            const meta = document.createElement("span");
+            meta.className = "entry-meta";
+            meta.textContent = [it.bed, it.time].filter(Boolean).join(" • ");
+            left.appendChild(meta);
+          }
+          const txtNode = document.createTextNode(it.text);
+          left.appendChild(txtNode);
+
+          const del = document.createElement("button");
+          del.className = "icon-btn";
+          del.title = "Delete";
+          del.textContent = "✕";
+          del.addEventListener("click", () => {
+            changeoverData[unit].splice(idx, 1);
+            saveData();
+            renderUnits();
+          });
+
+          row.appendChild(left);
+          row.appendChild(del);
+          card.appendChild(row);
+        });
+      }
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById("addGuEntryBtn").addEventListener("click", () => {
+    const text = document.getElementById("guRaw").value.trim();
+    const bed = document.getElementById("guBedLabel").value.trim();
+    if (!text) { showToast("પહેલા નોંધ લખો અથવા બોલો"); return; }
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    changeoverData[selectedUnit].push({ bed, text, time });
+    saveData();
+    document.getElementById("guRaw").value = "";
+    document.getElementById("guBedLabel").value = "";
+    renderUnits();
+    showToast(`Added to ${selectedUnit}`);
+  });
+
+  document.getElementById("copyGuDraftBtn").addEventListener("click", () => {
+    copyText(document.getElementById("guRaw").value.trim(), "Box text copied!");
+  });
+
+  document.getElementById("clearGuDraftBtn").addEventListener("click", () => {
+    document.getElementById("guRaw").value = "";
+  });
+
+  document.getElementById("copyAllUnitsBtn").addEventListener("click", () => {
+    const blocks = [];
+    UNITS.forEach(unit => {
+      const items = changeoverData[unit] || [];
+      if (items.length) {
+        blocks.push(`=== ${unit} ===
+` + items.map(it => (it.bed ? `[${it.bed}] ` : "") + it.text).join("
+"));
+      }
+    });
+    if (!blocks.length) { showToast("No changeover entries to copy"); return; }
+    copyText(blocks.join("
+
+"), "All 5 units copied!");
+  });
+
+  document.getElementById("clearAllUnitsBtn").addEventListener("click", () => {
+    if (!confirm("Clear all changeover notes across all 5 units?")) return;
+    UNITS.forEach(u => changeoverData[u] = []);
+    saveData();
+    renderUnits();
+    showToast("All units cleared");
+  });
+
+  renderUnits();
+})();
+</script>
+</body>
+</html>

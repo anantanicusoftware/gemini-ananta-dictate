@@ -55,19 +55,20 @@
   }
   .tabs {
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
   .tab-btn {
     flex: 1;
     border: none;
     background: rgba(255,255,255,0.16);
     color: #fff;
-    padding: 10px 8px;
-    font-size: 14px;
+    padding: 10px 6px;
+    font-size: 13px;
     font-weight: 600;
     border-radius: 10px 10px 0 0;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
   }
   .tab-btn.active {
     background: var(--bg);
@@ -134,6 +135,11 @@
     transition: background 0.12s;
   }
   .chip:active { background: var(--primary-light); border-color: var(--primary); }
+  .chip.custom-chip {
+    border-color: var(--accent);
+    background: #f0f9ff;
+    color: #0369a1;
+  }
   .chip-group-title {
     font-size: 11px;
     font-weight: 700;
@@ -178,6 +184,7 @@
   .btn-secondary { background: #e2e8f0; color: var(--text); }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-danger { background: #fee2e2; color: var(--danger); }
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; }
   .btn-mic {
     background: var(--primary);
     color: #fff;
@@ -293,8 +300,18 @@
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 120px;
+    gap: 8px;
+  }
+  .help-text {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 4px 0 8px;
+  }
   @media (max-width: 520px) {
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .btn-mic { width: 100%; }
   }
 </style>
@@ -309,8 +326,9 @@
     </div>
   </div>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="vitals">Vitals & Round (EN)</button>
+    <button class="tab-btn active" data-tab="vitals">Vitals (EN)</button>
     <button class="tab-btn" data-tab="changeover">Changeover (ગુજરાતી)</button>
+    <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
   </div>
 </header>
 
@@ -364,6 +382,11 @@
 
     <div class="card">
       <div class="section-label">Quick-Tap Clinical Chips</div>
+
+      <div id="enCustomChipsWrap" style="display:none;">
+        <div class="chip-group-title" style="color:var(--accent);">My Custom Chips (from Settings)</div>
+        <div class="pill-group" id="enCustomChips"></div>
+      </div>
 
       <div class="chip-group-title">Vitals</div>
       <div class="pill-group">
@@ -475,24 +498,42 @@
         <button class="btn btn-mic" type="button" id="guMicBtn">🎤 ગુજરાતીમાં બોલો</button>
         <span class="status" id="guStatus">તૈયાર (gu-IN)</span>
       </div>
-      <textarea id="guRaw" placeholder="અહીં ગુજરાતીમાં બોલો અથવા ટાઈપ કરો..."></textarea>
+      <textarea id="guRaw" placeholder="અહીં ગુજરાતીમાં બોલો અથવા ટાઈપ કરો... (CPAP, NICU, Clean, Septic, Stable, suction, feeding જેવા શબ્દો આપમેળે સુધારી દેવાશે)"></textarea>
 
-      <div class="chip-group-title" style="margin-top:10px;">ઝડપી ગુજરાતી વાક્યો (Quick Chips)</div>
+      <div id="guCustomChipsWrap" style="display:none; margin-top:10px;">
+        <div class="chip-group-title" style="color:var(--accent);">મારા કસ્ટમ શબ્દો (Custom Chips)</div>
+        <div class="pill-group" id="guCustomChips"></div>
+      </div>
+
+      <div class="chip-group-title" style="margin-top:10px;">ઝડપી શબ્દો (Medical & Unit Chips)</div>
+      <div class="pill-group" style="margin-bottom:6px;">
+        <button class="chip gu-chip" data-insert="CPAP">CPAP</button>
+        <button class="chip gu-chip" data-insert="NICU">NICU</button>
+        <button class="chip gu-chip" data-insert="PICU">PICU</button>
+        <button class="chip gu-chip" data-insert="Clean NICU">Clean NICU</button>
+        <button class="chip gu-chip" data-insert="Septic NICU">Septic NICU</button>
+        <button class="chip gu-chip" data-insert="Stable">Stable</button>
+        <button class="chip gu-chip" data-insert="suction">suction</button>
+        <button class="chip gu-chip" data-insert="feeding">feeding</button>
+      </div>
+
+      <div class="chip-group-title">ઝડપી ગુજરાતી વાક્યો (Quick Phrases)</div>
       <div class="pill-group" style="margin-bottom:10px;">
-        <button class="chip gu-chip" data-insert="દર ૨ કલાકે સક્શન કરવું">દર ૨ કલાકે સક્શન</button>
-        <button class="chip gu-chip" data-insert="દર ૪ કલાકે સક્શન કરવું">દર ૪ કલાકે સક્શન</button>
+        <button class="chip gu-chip" data-insert="દર ૨ કલાકે suction કરવું">દર ૨ કલાકે suction</button>
+        <button class="chip gu-chip" data-insert="દર ૪ કલાકે suction કરવું">દર ૪ કલાકે suction</button>
         <button class="chip gu-chip" data-insert="RBS ચેક કરવો બાકી છે">RBS ચેક કરવો</button>
-        <button class="chip gu-chip" data-insert="ફીડિંગ વધારવાનું છે">ફીડિંગ વધારવું</button>
-        <button class="chip gu-chip" data-insert="RT ફીડ ચાલુ છે">RT ફીડ ચાલુ</button>
+        <button class="chip gu-chip" data-insert="feeding વધારવાનું છે">feeding વધારવું</button>
+        <button class="chip gu-chip" data-insert="RT feed ચાલુ છે">RT feed ચાલુ</button>
         <button class="chip gu-chip" data-insert="ટ્રોલી સાફ કરવાની છે">ટ્રોલી સાફ કરવી</button>
         <button class="chip gu-chip" data-insert="બાળકને મધર સાઈડ મોકલવાનું છે">મધર સાઈડ મોકલવું</button>
         <button class="chip gu-chip" data-insert="ફ્યુમિગેશન કરવાનું છે">ફ્યુમિગેશન</button>
         <button class="chip gu-chip" data-insert="IV લાઇન/કેન્યુલા ચેક કરવી">IV કેન્યુલા ચેક</button>
-        <button class="chip gu-chip" data-insert="બધા બાળકો સ્ટેબલ છે">બધા સ્ટેબલ છે</button>
+        <button class="chip gu-chip" data-insert="બધા બાળકો Stable છે">બધા Stable છે</button>
       </div>
 
       <div class="row">
         <button class="btn btn-primary" type="button" id="addGuEntryBtn">+ Add to Selected Unit</button>
+        <button class="btn btn-accent" type="button" id="fixGuTermsBtn">Fix Terms</button>
         <button class="btn btn-secondary" type="button" id="copyGuDraftBtn">Copy Current Box</button>
         <button class="btn btn-secondary" type="button" id="clearGuDraftBtn">Clear Box</button>
       </div>
@@ -502,11 +543,62 @@
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
         <div class="section-label" style="margin:0;">3. Grouped Shift Changeover (All 5 Units)</div>
         <div class="row">
-          <button class="btn btn-accent" type="button" id="copyAllUnitsBtn" style="padding:7px 11px; font-size:12.5px;">Copy All 5 Units</button>
-          <button class="btn btn-danger" type="button" id="clearAllUnitsBtn" style="padding:7px 11px; font-size:12.5px;">Clear All</button>
+          <button class="btn btn-accent btn-sm" type="button" id="copyAllUnitsBtn">Copy All 5 Units</button>
+          <button class="btn btn-danger btn-sm" type="button" id="clearAllUnitsBtn">Clear All</button>
         </div>
       </div>
       <div id="unitsContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SETTINGS (CUSTOM CHIPS & AUTO-FIX WORDS) -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <div class="section-label">1. Add Custom Quick-Tap Chip</div>
+      <p class="help-text">Add any commonly used English or Gujarati word/phrase. It saves on this device and appears instantly as a quick-tap chip.</p>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="chipTabSelect">
+          <option value="en">Vitals & Round (English Tab)</option>
+          <option value="gu">Changeover (ગુજરાતી Tab)</option>
+        </select>
+        <input type="text" id="newChipInput" placeholder="e.g. inj vancomycin 15 mg/kg or દર ૩ કલાકે feeding" />
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" id="addChipBtn">+ Add Chip</button>
+
+      <div class="chip-group-title" style="margin-top:12px;">Saved English Chips</div>
+      <div id="savedEnChipsList"></div>
+
+      <div class="chip-group-title" style="margin-top:10px;">Saved Gujarati Chips</div>
+      <div id="savedGuChipsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">2. Add Custom Auto-Fix Rule (Heard → Fixed)</div>
+      <p class="help-text">If voice dictation mishears a word (in English or Gujarati), add it here so the app fixes it automatically.</p>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <input type="text" id="fixHeardInput" placeholder="Heard (e.g. મૈરો or merro)" />
+        <input type="text" id="fixTargetInput" placeholder="Fixed (e.g. meropenem)" />
+        <select id="fixScopeSelect">
+          <option value="both">Both Tabs</option>
+          <option value="en">English Only</option>
+          <option value="gu">Gujarati Only</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" id="addFixBtn">+ Add Auto-Fix Rule</button>
+
+      <div class="chip-group-title" style="margin-top:12px;">Saved Auto-Fix Rules</div>
+      <div id="savedFixList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">3. Export / Import Settings (Share Across Devices)</div>
+      <p class="help-text">Copy your custom words from one phone and paste them into another phone, tablet, or nursing station PC.</p>
+      <div class="row" style="margin-bottom:8px;">
+        <button class="btn btn-accent btn-sm" type="button" id="exportSettingsBtn">Export & Copy JSON</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="importSettingsBtn">Import JSON Below</button>
+        <button class="btn btn-danger btn-sm" type="button" id="resetSettingsBtn">Reset Custom Settings</button>
+      </div>
+      <textarea id="settingsJsonBox" style="min-height:80px; font-size:12.5px;" placeholder='Paste exported JSON here to import...'></textarea>
     </div>
   </section>
 </main>
@@ -517,10 +609,32 @@
 (function() {
   const UNITS = ["Clean NICU", "Septic NICU", "Stable NICU", "PICU", "Ward / Room"];
   const STORAGE_KEY = "ananta_nicu_changeover_v2";
+  const SETTINGS_KEY = "ananta_nicu_settings_v1";
+
   let selectedNoteType = "auto";
   let selectedUnit = "Clean NICU";
   let lastCleanedText = "";
   let lastCheckLine = "CHECK: waiting for dictation.";
+
+  // Default custom settings
+  let userSettings = {
+    enChips: [],
+    guChips: [],
+    fixRules: [] // { heard, fixed, scope: "both" | "en" | "gu" }
+  };
+
+  try {
+    const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+    if (savedSettings && typeof savedSettings === "object") {
+      if (Array.isArray(savedSettings.enChips)) userSettings.enChips = savedSettings.enChips;
+      if (Array.isArray(savedSettings.guChips)) userSettings.guChips = savedSettings.guChips;
+      if (Array.isArray(savedSettings.fixRules)) userSettings.fixRules = savedSettings.fixRules;
+    }
+  } catch (e) {}
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings)); } catch (e) {}
+  }
 
   // Load saved changeover data
   let changeoverData = {};
@@ -558,6 +672,60 @@
       document.body.removeChild(ta);
       showToast(label || "Copied!");
     }
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function applyCustomFixes(text, scope) {
+    if (!text || !userSettings.fixRules.length) return text;
+    let out = text;
+    userSettings.fixRules.forEach(rule => {
+      if (!rule || !rule.heard || !rule.fixed) return;
+      if (rule.scope === "both" || rule.scope === scope) {
+        try {
+          const rx = new RegExp(escapeRegex(rule.heard.trim()), "gi");
+          out = out.replace(rx, rule.fixed);
+        } catch (e) {}
+      }
+    });
+    return out;
+  }
+
+  // Gujarati -> English medical term auto-fixer for mixed speech-to-text
+  function fixGujaratiMedicalTerms(text) {
+    if (!text) return "";
+    const rules = [
+      // CPAP variants
+      [/(સી\.?\s*પી\.?\s*એ\.?\s*પી\.?|સી\s*પેપ|સિ\s*પેપ|સીપેપ|સિપેપ|શીપેપ|see\s*pap|c\s*pap|cpap)/gi, "CPAP"],
+      // NICU variants
+      [/(એન\.?\s*આઈ\.?\s*સી\.?\s*યુ\.?|એન\s*આઇ\s*સી\s*યુ|નિકુ|નીકુ|નિક્યુ|નીક્યુ|એનાઈસીયુ|nicu)/gi, "NICU"],
+      // PICU variants
+      [/(પી\.?\s*આઈ\.?\s*સી\.?\s*યુ\.?|પી\s*આઇ\s*સી\s*યુ|પિકુ|પીકુ|પિક્યુ|પીક્યુ|picu)/gi, "PICU"],
+      // Clean variants
+      [/(ક્લીન|કલીન|ક્લિન|કલિન|ક્લીનીંગ)/gi, (m) => m === "ક્લીનીંગ" ? "cleaning" : "Clean"],
+      // Septic variants
+      [/(સેપ્ટિક|સેપ્ટીક|સેપટિક|સેપટીક|સેપ્ટિકલ)/gi, "Septic"],
+      // Stable variants
+      [/(સ્ટેબલ|સ્ટેબલ્સ|સ્ટેબલ છે)/gi, (m) => m === "સ્ટેબલ છે" ? "Stable છે" : "Stable"],
+      // Suction variants
+      [/(સક્શનિંગ|સકશનિંગ|સક્શનીંગ|સકશનીંગ|સક્શન|સકશન|સક્ષન|શક્શન)/gi, "suction"],
+      // Feeding variants
+      [/(ફીડિંગ|ફિડિંગ|ફીડીંગ|ફિડીંગ|ફીડીગ|ફિડીગ)/gi, "feeding"],
+      [/(આર\.?\s*ટી\.?\s*ફીડિંગ|આર\.?\s*ટી\.?\s*ફીડ|rt\s*ફીડ)/gi, "RT feed"],
+      // Common vitals/abbreviations spoken in Gujarati
+      [/(આર\.?\s*બી\.?\s*એસ\.?|આરબીએસ)/gi, "RBS"],
+      [/(આઈ\.?\s*વી\.?|આઇ\s*વી)/gi, "IV"],
+      [/(એચ\.?\s*એફ\.?\s*એન\.?\s*સી\.?|હાઈ\s*ફ્લો|હાઇ\s*ફ્લો)/gi, "HFNC"],
+      [/(એફ\.?\s*આઈ\.?\s*ઓ\.?\s*ટુ|એફઆઈઓ૨|એફઆઇઓ2)/gi, "FiO2"],
+      [/(એસ\.?\s*પી\.?\s*ઓ\.?\s*ટુ|એસપીઓ૨)/gi, "SpO2"],
+      [/(ઓક્સિજન|ઓક્સીજન|ઓટુ)/gi, "O2"]
+    ];
+    let out = text;
+    rules.forEach(([rx, rep]) => { out = out.replace(rx, rep); });
+    out = applyCustomFixes(out, "gu");
+    return out.replace(/\s+/g, " ").trim();
   }
 
   // Tabs
@@ -608,20 +776,163 @@
     ta.focus();
   });
 
-  // English chips
+  // Static chips
   document.querySelectorAll("#tab-vitals .chip").forEach(chip => {
     chip.addEventListener("click", () => appendText(document.getElementById("enRaw"), chip.dataset.insert));
   });
-
-  // Gujarati chips
   document.querySelectorAll(".gu-chip").forEach(chip => {
     chip.addEventListener("click", () => appendText(document.getElementById("guRaw"), chip.dataset.insert));
+  });
+
+  // Render Custom Chips in Tabs 1 & 2, and Settings Lists
+  function renderCustomUI() {
+    // Tab 1 custom chips
+    const enWrap = document.getElementById("enCustomChipsWrap");
+    const enBox = document.getElementById("enCustomChips");
+    enBox.innerHTML = "";
+    if (userSettings.enChips.length) {
+      enWrap.style.display = "block";
+      userSettings.enChips.forEach(txt => {
+        const b = document.createElement("button");
+        b.className = "chip custom-chip";
+        b.type = "button";
+        b.textContent = txt;
+        b.addEventListener("click", () => appendText(document.getElementById("enRaw"), txt));
+        enBox.appendChild(b);
+      });
+    } else {
+      enWrap.style.display = "none";
+    }
+
+    // Tab 2 custom chips
+    const guWrap = document.getElementById("guCustomChipsWrap");
+    const guBox = document.getElementById("guCustomChips");
+    guBox.innerHTML = "";
+    if (userSettings.guChips.length) {
+      guWrap.style.display = "block";
+      userSettings.guChips.forEach(txt => {
+        const b = document.createElement("button");
+        b.className = "chip custom-chip";
+        b.type = "button";
+        b.textContent = txt;
+        b.addEventListener("click", () => appendText(document.getElementById("guRaw"), txt));
+        guBox.appendChild(b);
+      });
+    } else {
+      guWrap.style.display = "none";
+    }
+
+    // Settings tab lists
+    function fillChipList(containerId, list, keyName) {
+      const c = document.getElementById(containerId);
+      c.innerHTML = "";
+      if (!list.length) {
+        c.innerHTML = '<div class="empty-note">None added yet.</div>';
+        return;
+      }
+      list.forEach((txt, idx) => {
+        const row = document.createElement("div");
+        row.className = "entry-item";
+        row.innerHTML = `<div class="entry-text">${txt.replace(/</g,"&lt;")}</div>`;
+        const del = document.createElement("button");
+        del.className = "icon-btn";
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          userSettings[keyName].splice(idx, 1);
+          saveSettings();
+          renderCustomUI();
+        });
+        row.appendChild(del);
+        c.appendChild(row);
+      });
+    }
+    fillChipList("savedEnChipsList", userSettings.enChips, "enChips");
+    fillChipList("savedGuChipsList", userSettings.guChips, "guChips");
+
+    const fixC = document.getElementById("savedFixList");
+    fixC.innerHTML = "";
+    if (!userSettings.fixRules.length) {
+      fixC.innerHTML = '<div class="empty-note">No custom auto-fix rules added yet.</div>';
+    } else {
+      userSettings.fixRules.forEach((rule, idx) => {
+        const row = document.createElement("div");
+        row.className = "entry-item";
+        const scopeLabel = rule.scope === "both" ? "Both" : (rule.scope === "en" ? "EN" : "GU");
+        row.innerHTML = `<div class="entry-text"><span class="entry-meta">${scopeLabel}</span>${rule.heard.replace(/</g,"&lt;")} → <strong>${rule.fixed.replace(/</g,"&lt;")}</strong></div>`;
+        const del = document.createElement("button");
+        del.className = "icon-btn";
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          userSettings.fixRules.splice(idx, 1);
+          saveSettings();
+          renderCustomUI();
+        });
+        row.appendChild(del);
+        fixC.appendChild(row);
+      });
+    }
+  }
+
+  // Settings actions
+  document.getElementById("addChipBtn").addEventListener("click", () => {
+    const tab = document.getElementById("chipTabSelect").value;
+    const val = document.getElementById("newChipInput").value.trim();
+    if (!val) { showToast("Enter a word or phrase"); return; }
+    const key = tab === "en" ? "enChips" : "guChips";
+    userSettings[key].push(val);
+    saveSettings();
+    document.getElementById("newChipInput").value = "";
+    renderCustomUI();
+    showToast("Chip added!");
+  });
+
+  document.getElementById("addFixBtn").addEventListener("click", () => {
+    const heard = document.getElementById("fixHeardInput").value.trim();
+    const fixed = document.getElementById("fixTargetInput").value.trim();
+    const scope = document.getElementById("fixScopeSelect").value;
+    if (!heard || !fixed) { showToast("Enter both Heard and Fixed words"); return; }
+    userSettings.fixRules.push({ heard, fixed, scope });
+    saveSettings();
+    document.getElementById("fixHeardInput").value = "";
+    document.getElementById("fixTargetInput").value = "";
+    renderCustomUI();
+    showToast("Auto-fix rule added!");
+  });
+
+  document.getElementById("exportSettingsBtn").addEventListener("click", () => {
+    const json = JSON.stringify(userSettings, null, 2);
+    document.getElementById("settingsJsonBox").value = json;
+    copyText(json, "Settings JSON copied!");
+  });
+
+  document.getElementById("importSettingsBtn").addEventListener("click", () => {
+    const raw = document.getElementById("settingsJsonBox").value.trim();
+    if (!raw) { showToast("Paste JSON first"); return; }
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.enChips)) userSettings.enChips = parsed.enChips;
+      if (Array.isArray(parsed.guChips)) userSettings.guChips = parsed.guChips;
+      if (Array.isArray(parsed.fixRules)) userSettings.fixRules = parsed.fixRules;
+      saveSettings();
+      renderCustomUI();
+      showToast("Settings imported!");
+    } catch (e) {
+      showToast("Invalid JSON format");
+    }
+  });
+
+  document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+    if (!confirm("Delete all your custom chips and auto-fix rules?")) return;
+    userSettings = { enChips: [], guChips: [], fixRules: [] };
+    saveSettings();
+    renderCustomUI();
+    showToast("Custom settings reset");
   });
 
   // Speech Recognition setup
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  function setupMic(btnId, statusId, textareaId, lang) {
+  function setupMic(btnId, statusId, textareaId, lang, postProcess) {
     const btn = document.getElementById(btnId);
     const status = document.getElementById(statusId);
     const ta = document.getElementById(textareaId);
@@ -659,7 +970,8 @@
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
-            finalChunk += (finalChunk ? " " : "") + transcript.trim();
+            const fixed = postProcess ? postProcess(transcript.trim()) : transcript.trim();
+            finalChunk += (finalChunk ? " " : "") + fixed;
           } else {
             interim += transcript;
           }
@@ -674,6 +986,9 @@
 
       rec.onend = () => {
         listening = false;
+        if (postProcess && ta.value.trim()) {
+          ta.value = postProcess(ta.value);
+        }
         btn.classList.remove("listening");
         btn.textContent = lang === "gu-IN" ? "🎤 ગુજરાતીમાં બોલો" : "🎤 Start Dictation";
         status.textContent = lang === "gu-IN" ? "તૈયાર (gu-IN)" : "Ready (en-IN)";
@@ -683,8 +998,8 @@
     });
   }
 
-  setupMic("enMicBtn", "enStatus", "enRaw", "en-IN");
-  setupMic("guMicBtn", "guStatus", "guRaw", "gu-IN");
+  setupMic("enMicBtn", "enStatus", "enRaw", "en-IN", null);
+  setupMic("guMicBtn", "guStatus", "guRaw", "gu-IN", fixGujaratiMedicalTerms);
 
   // English Dictation Cleaner & Checker
   function applyHearingFixes(text) {
@@ -719,6 +1034,7 @@
     ];
     let out = text;
     rules.forEach(([rx, rep]) => { out = out.replace(rx, rep); });
+    out = applyCustomFixes(out, "en");
     return out;
   }
 
@@ -748,13 +1064,11 @@
       .replace(/,+/g, ",")
       .trim();
 
-    // Put multiple beds on separate lines for bed rounds
     const type = detectNoteType(cleaned);
     if (type === "round") {
       cleaned = cleaned.replace(/\s+((?:NICU|PICU|WARD|ROOM|BED)\s+[0-9A-Za-z]+)/gi, "\n$1");
     }
 
-    // Capitalize first letter of each line
     cleaned = cleaned.split("\n").map(line => {
       line = line.trim();
       if (!line) return "";
@@ -763,7 +1077,6 @@
       return line;
     }).filter(Boolean).join("\n");
 
-    // Check missing items
     const missing = [];
     const low = cleaned.toLowerCase();
     if (type === "admission") {
@@ -863,8 +1176,7 @@
             meta.textContent = [it.bed, it.time].filter(Boolean).join(" • ");
             left.appendChild(meta);
           }
-          const txtNode = document.createTextNode(it.text);
-          left.appendChild(txtNode);
+          left.appendChild(document.createTextNode(it.text));
 
           const del = document.createElement("button");
           del.className = "icon-btn";
@@ -885,9 +1197,15 @@
     });
   }
 
+  document.getElementById("fixGuTermsBtn").addEventListener("click", () => {
+    const ta = document.getElementById("guRaw");
+    ta.value = fixGujaratiMedicalTerms(ta.value);
+    showToast("Medical terms fixed!");
+  });
+
   document.getElementById("addGuEntryBtn").addEventListener("click", () => {
-    const text = document.getElementById("guRaw").value.trim();
-    const bed = document.getElementById("guBedLabel").value.trim();
+    const text = fixGujaratiMedicalTerms(document.getElementById("guRaw").value.trim());
+    const bed = fixGujaratiMedicalTerms(document.getElementById("guBedLabel").value.trim());
     if (!text) { showToast("પહેલા નોંધ લખો અથવા બોલો"); return; }
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     changeoverData[selectedUnit].push({ bed, text, time });
@@ -899,7 +1217,9 @@
   });
 
   document.getElementById("copyGuDraftBtn").addEventListener("click", () => {
-    copyText(document.getElementById("guRaw").value.trim(), "Box text copied!");
+    const fixed = fixGujaratiMedicalTerms(document.getElementById("guRaw").value.trim());
+    document.getElementById("guRaw").value = fixed;
+    copyText(fixed, "Box text copied!");
   });
 
   document.getElementById("clearGuDraftBtn").addEventListener("click", () => {
@@ -926,6 +1246,7 @@
     showToast("All units cleared");
   });
 
+  renderCustomUI();
   renderUnits();
 })();
 </script>
